@@ -2,6 +2,8 @@
 
 Turns `goal.md` into decisions. Basis for `implem-plan.md`.
 
+**Architecture approved:** <date>, by the user (Mockups, Decisions, §1, Tools)
+
 <!-- Example only. It's a small invented project in the shape plan.md should have.
      Don't copy its versions, dates or decisions into a real plan: record what's on
      the user's disk and what the user decided. -->
@@ -31,6 +33,15 @@ Verified <date> on this machine. A run trusts these over anything remembered.
 | Python | <version> | `python3 --version` |
 | Sample notes folder | <file count> files, <hash> | `find ~/notes -name '*.md' | wc -l`; `shasum -a 256` of a sorted listing |
 
+## Mockups
+tagdigest has no screens; its visible outputs are the index file and the terminal
+output, so each mockup is a sample of that text.
+
+| File | Shows | Requirements | SHA-256 |
+|---|---|---|---|
+| `mockups/INDEX.sample.md` | `INDEX.md` for a small folder: tags A–Z, notes A–Z under each; the "No tags found" case | 2, 3, 4 | <hash> |
+| `mockups/check-links.txt` | Terminal output of `--check-links`: progress, then the unreachable links and a summary line | 7 | <hash> |
+
 ## 1. Architecture at a glance
 
 ```mermaid
@@ -41,6 +52,17 @@ flowchart LR
   check -- "🔴 network" --> web((the web))
   check --> report[report section] --> index
 ```
+
+## Tools
+Approved with §1, after the mockups, before the rest of this plan was written.
+
+| Tool | Used for | Version / source | Why | Rejected alternatives | Install |
+|---|---|---|---|---|---|
+| Python | Runtime for the whole tool | The version in *Environment on disk* | Already on disk; req. 6 allows nothing else | Node.js: an extra install, which req. 6 rules out | On disk |
+| `re`, `pathlib`, `os` | Scanning folders, parsing tags and links, the atomic rename | Python standard library | req. 2, 3, 5 | A Markdown parser package: an install, and code spans are simple enough to skip by regex | On disk |
+| `urllib.request` | HEAD requests for `--check-links` (🔴) | Python standard library | req. 7 | `requests`: an install (req. 6) | On disk |
+| `unittest`, `http.server` | Tests, and a fake HTTP server for the link check | Python standard library | Offline, repeatable tests (req. 6, 7) | `pytest`: an install (req. 6) | On disk |
+| cron or launchd | Nightly run | The user's OS | Out of the build's scope; the user schedules it | — | Human-only |
 
 ## 2. Parsing
 - `scan(root) -> list[Path]`: every `*.md` below `root`, skipping `INDEX.md` and hidden folders.

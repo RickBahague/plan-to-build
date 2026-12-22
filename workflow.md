@@ -10,15 +10,15 @@ to them.
 
 | # | Step | You type | Where | Model | Claude writes | Before moving on, check |
 |---|---|---|---|---|---|---|---|
-| 1 | Interview | `/plan-to-build interview <idea>` | Any session | Opus | `goal.md` | Requirements are numbered and testable; no open question without an `[ANSWER]` |
-| 2 | Plan | `/plan-to-build plan` | Same session or fresh | Opus | `plan.md` | Decisions have a *Why*; §1 has a Mermaid architecture diagram; *Environment on disk* includes `claude --version`; "Still open: nothing blocking" |
+| 1 | Interview | `/plan-to-build interview <idea>` | Any session | Opus | `goal.md` (and `goal-archive.md` from round 2) | Requirements are numbered and testable; no open question without an `[ANSWER]` |
+| 2 | Plan | `/plan-to-build plan` | Same session or fresh | Opus | `plan.md`, `mockups/` (and `plan-archive.md` from round 2) | You approved the mockups, then §1 (a Mermaid architecture diagram) and the *Tools* table; decisions have a *Why*; *Environment on disk* includes `claude --version`; "Still open: nothing blocking" |
 | 3 | Readiness | `/plan-to-build readiness` | Any session; the review runs in the `plan-reviewer` subagent | Opus (the reviewer is pinned to Opus) | `readiness.md`, fixes to goal/plan | No blockers left. Repeat the step if there were any (2–3 passes is normal) |
 | 4 | Implem-plan | `/plan-to-build implem`, then `/plan-to-build readiness` again | Normal mode; readiness in a fresh session | Opus | `implem-plan.md`, `CLAUDE.md`, `REVIEW.md`, `scripts/`; a readiness pass on them | §0 names the run model and has the `/goal` line and the fallback prompt; §2 has `Round:` and `Changelog:`; every task names files, a plan § and a Verify command; the readiness pass lists implem-plan |
 | 5 | Preflight | `/plan-to-build preflight` | Dry run in a scratch copy; fallback hooks in the real repo | Opus | A report | Commands run as written; `/goal` is available (or the fallback hooks are set up in the real repo); the skeleton verifier fails |
 | 6 | Permissions | `/permissions` or `/fewer-permission-prompts` | The repo | — | Settings | Routine commands allowed; `git commit`/`push`, sudo and deploys are not |
 | 7 | Run | `claude --model <run model>`, then paste the §0 line | The repo, fresh session | The run model in §0 (default Sonnet) | Code, tests, `REVIEW.md`, changelog entries | The verifier's success string appears in the session |
 | 8 | Hand-off and review | Your checks, then `/clear` and `/plan-to-build review` | You; then a fresh session, the review in `plan-reviewer` | Opus (reviewer pinned) | `result-review.md` | Everything in [After the run](#8-after-the-run); every requirement has a verdict |
-| 9 | Next round | `/plan-to-build round` | Normal mode | Opus | New round in `implem-plan.md`, archives | Same checks as step 4; then preflight again |
+| 9 | Next round | `/plan-to-build round` | Normal mode | Opus | New round in `implem-plan.md`, archives, checks from recurring fixes | Same checks as step 4; then preflight again |
 | 10 | Docs (all met only) | `/plan-to-build docs` | Any session, after a review with every requirement met | Opus | `docs/architecture.mmd`, `.svg`, `slides.md`, `slides.pptx` | Every slide's facts trace to a file; the diagram matches the build |
 
 **Models.** Plan on your strongest model at high effort (`/model`, `/effort`); a stage
@@ -57,17 +57,28 @@ Claude asks one question at a time, each with a recommended default. Answer, or 
 the default. The answers go into `goal.md` as `[ANSWER]`.
 
 **Your part:** the answers are the product decisions. Say what's out of scope; that
-section protects the rest of the pipeline. (Guide §2.1.)
+section protects the rest of the pipeline. (`stages/1-interview-goal.md`.)
 
 ### 2. `plan.md`
 
 Run `/plan-to-build plan`. Name any existing code or sibling repo
-Claude should read first. Claude says what it read, then writes `plan.md`. Its §1 is a
-Mermaid architecture diagram of every part and flow, drawn before anything is built;
-readiness checks the text against it.
+Claude should read first. Claude says what it read, then works in two sign-offs before
+writing the rest of the plan:
 
-**Your part:** challenge any decision whose *Why* doesn't convince you. Make sure the
-versions under *Environment on disk* are the ones actually installed. (`stages/2-plan.md`.)
+1. **Mockups:** a low-fidelity HTML wireframe in `mockups/` for each screen (or a text
+   sample for terminal and file output). Open them in a browser and approve or ask
+   for changes.
+2. **Architecture and tools:** the decisions, the §1 Mermaid diagram of every part and
+   flow, fitted to the approved mockups, and a *Tools* table (each tool, its use,
+   version, *Why*, rejected alternatives, install path).
+
+Your yes is recorded as `**Architecture approved:**` in plan.md, with a hash of each
+mockup in its *Mockups* table; `implem` won't start without the line.
+
+**Your part:** approve or change the mockups, then the architecture and tools; a later
+change to any of them comes back to you. Challenge any decision whose *Why* doesn't
+convince you. Make sure the versions under *Environment on disk* are the ones actually
+installed. (`stages/2-plan.md`.)
 
 ### 3. Readiness review
 
@@ -199,6 +210,11 @@ Run `/plan-to-build round`. It checks that the scripts can read the current plan
 can't, it converts the tracking to the task format, or asks you. It then:
 - moves the finished round to `implem-plan-archive.md`, `REVIEW.md` to
   `REVIEW-round<R>.md` and `result-review.md` to `result-review-round<R>.md`;
+- moves the changelog's entries to `<base>-archive.md`, leaving a one-line pointer;
+- reads `fixes.md` if the repo has one (see [below](#small-fixes-between-rounds)). Where
+  several fixes share a file, component or root cause, it proposes a verifier check that
+  would have caught them; you choose which to adopt, and each one becomes a milestone 1
+  task citing its `BF-<n>` entries;
 - writes the new round with `Round: R+1`, milestones numbered from 1, task IDs like
   `R2.1.3`, and a new §0 line that keeps the earlier checks passing;
 - updates the repo's script copies if the skill's are newer, and says so.
@@ -234,20 +250,48 @@ Readiness ends each pass with hashes of goal.md and plan.md. If either changes l
 `implem`, `preflight` and `round` notice it and send you back to `plan` or
 `readiness`, and `/plan-to-build` with no argument recommends the same.
 
+### Achieved goals stay out of the way
+
+From round 2, finished work is archived rather than reread:
+- **interview** offers to move requirements the result review marked met (or dropped)
+  to `goal-archive.md`, leaving an `**Achieved:**` line in goal.md with their numbers
+  and the next free number;
+- **plan** moves finished component sections, milestones and closed risks to
+  `plan-archive.md`, leaving an `**Archived sections:**` line. §1, *Tools*, the
+  decisions and the mockups stay;
+- **round** archives the finished implem-plan round, `REVIEW.md`, the result review and
+  the changelog's entries (to `CHANGELOG-archive.md`, leaving a one-line pointer).
+
+No stage, run or reviewer reads `goal-archive.md` or `plan-archive.md` unless you ask:
+the verifier's checks keep enforcing what was built. To look back, say so ("read
+goal-archive.md for requirement 4"). The one planned exception is `docs`, which reads
+the implem-plan and REVIEW archives to tell the whole story.
+
+A run greps the changelog for the current round's lines (`Round <R> `) and reads its
+last 20 lines; a stage reads only those 20 lines to match the file's style. The verifier
+still reads the whole file, but it costs no model context.
+
+### Small fixes between rounds
+
+`round` also reads `fixes.md`, an optional log of fixes made between rounds, with one
+`BF-<n>` entry per fix, and proposes verifier checks for fixes that recur. The stage file
+calls it the `/bug-to-fix` log, after a companion skill that isn't in this repo. Without a
+`fixes.md`, `round` skips this step.
+
 ---
 
 ## Where your judgment is needed
 
 | Point | Decision |
 |---|---|
-| Interview | What the product does, and what it doesn't |
+| Interview | What the product does, and what it doesn't; what to archive as achieved |
 | Plan | Whether each decision's *Why* holds |
 | Readiness | Findings that need a decision, and when to stop repeating the review |
 | Implem-plan | Git; the changelog; the mode; what's human-only; the live-call budget |
 | Preflight | Whether `/goal` is listed in your Claude Code |
 | Run | When to interrupt and restart with a sharper line |
 | Hand-off | Whether each `[!]` and `## Stopped` entry is genuine; what gets committed |
-| Review and round | Which gaps and new scope go into the next round, or whether you're done |
+| Review and round | Which gaps and new scope go into the next round, or whether you're done; which recurring-fix checks to adopt |
 | Docs | Whether the deck tells the story right; which decisions are the key ones |
 
 ## Suggested commit points

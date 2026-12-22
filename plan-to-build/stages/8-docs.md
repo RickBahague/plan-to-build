@@ -86,7 +86,8 @@ current. Then one slide per item, separated by `---` lines:
    ones that shape the build most.
 5. **What was built:** milestones by round, with task counts.
 6. **Requirements met:** number, short name, evidence, from `result-review.md`.
-   At most eight rows per slide; continue on further slides.
+   At most eight rows per slide; continue on further slides. End with one line naming
+   the earlier rounds' requirements from goal.md's `**Achieved:**` line, if there is one.
 7. **Plan deviations:** each with its reason, or "None".
 8. **Run and verify:** the commands, in a code block.
 9. **Human-only steps:** what a person still does: credentials, deploys, OS settings.

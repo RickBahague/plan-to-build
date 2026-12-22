@@ -52,13 +52,13 @@ Run the stages in order, in your project's folder:
 | # | Command | Writes |
 |---|---|---|
 | 1 | `/plan-to-build interview <one-paragraph idea>` | `goal.md`: numbered, testable requirements |
-| 2 | `/plan-to-build plan` | `plan.md`: decisions, each with a reason, and a Mermaid architecture diagram |
+| 2 | `/plan-to-build plan` | `mockups/` and `plan.md`: decisions, each with a reason, a Mermaid architecture diagram and a tools table. You approve the mockups, then the architecture and tools |
 | 3 | `/plan-to-build readiness` | `readiness.md`: a cold review by `plan-reviewer`, plus fixes |
 | 4 | `/plan-to-build implem`, then `readiness` again | `implem-plan.md`, a project `CLAUDE.md`, `REVIEW.md`, `scripts/` |
 | 5 | `/plan-to-build preflight` | A dry run in a scratch copy; settings, plus hooks if needed |
 | 6 | `claude --model <run model>`, then paste the `/goal` line | The build, tests, checkpoints in `REVIEW.md` |
 | 7 | `/plan-to-build review` (fresh session) | `result-review.md`: a verdict for every requirement |
-| 8 | `/plan-to-build round` | The next round, with the old one archived |
+| 8 | `/plan-to-build round` | The next round, with the old one archived so later sessions don't reread it |
 | 9 | `/plan-to-build docs` (only when every requirement is met) | `docs/`: the as-built architecture diagram, a Marp deck `slides.md` and `slides.pptx` |
 
 `/plan-to-build` with no argument looks at your repo and tells you which stage comes

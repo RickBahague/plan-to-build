@@ -26,8 +26,8 @@ notes for it. Aliases: `implem-plan` is `implem`, `preflight-run` is `preflight`
 
 | Argument | Stage | Read | Writes |
 |---|---|---|---|
-| `interview` | Interview → goal | `stages/1-interview-goal.md` | `goal.md` |
-| `plan` | Plan | `stages/2-plan.md` | `plan.md` |
+| `interview` | Interview → goal | `stages/1-interview-goal.md` | `goal.md`, `goal-archive.md` |
+| `plan` | Plan | `stages/2-plan.md` | `plan.md`, `mockups/`, `plan-archive.md` |
 | `readiness` | Readiness review | `stages/3-readiness.md` | `readiness.md`, fixes to goal/plan/implem-plan |
 | `implem` | Implem-plan | `stages/4-implem-plan.md` | `implem-plan.md`, `CLAUDE.md`, `scripts/` |
 | `preflight` | Preflight | `stages/5-preflight-run.md` | A report; `.claude/settings.local.json`; hooks if fallback; command fixes |
@@ -48,6 +48,7 @@ files exist and say which stage comes next and why:
 |---|---|
 | None of the documents | `interview` |
 | `goal.md`, no `plan.md` | `plan` |
+| `plan.md` without an `**Architecture approved:**` line | `plan` (the user signs off on the mockups, §1 and *Tools*) |
 | `plan.md`, and no `readiness.md`, or an open Blocker in its latest pass | `readiness` |
 | goal.md or plan.md doesn't match the `**Hashes:**` of the latest readiness pass | `plan` if only goal.md changed, else `readiness` (below) |
 | A ready plan, no `implem-plan.md` | `implem` |
@@ -66,6 +67,9 @@ If the output now differs, a document changed after its review (new scope, usual
 `implem`, `preflight` and `round` check this before they start: on a mismatch, say
 which file changed, recommend `plan` (if only goal.md changed) or `readiness`, and
 ask whether to go on. A pass without a `**Hashes:**` line can't be checked; say so.
+If plan.md has a *Mockups* table, also run `shasum -a 256 mockups/*` and compare each
+file with its row: a mismatch, or a file missing from the table, means a mockup
+changed after its approval. Recommend `plan`, which takes it back to the user.
 
 ## Every stage
 
@@ -73,11 +77,12 @@ ask whether to go on. A pass without a `**Hashes:**` line can't be checked; say 
    check fails, fix it and check again before moving on.
 2. **Read the documents before yours; write only your own.** Never edit a document
    that belongs to another stage except as that stage file says: plan records answers
-   in goal.md, readiness fixes goal.md, plan.md and implem-plan.md, preflight fixes a
+   in goal.md and writes `mockups/`, readiness fixes goal.md, plan.md and implem-plan.md, preflight fixes a
    failing command in implem-plan.md or CLAUDE.md, and round rewrites CLAUDE.md.
    `docs` writes only in `docs/`.
 3. **Changelog.** If the repo root has `CHANGELOG.md`, `CHANGES.md` or `bugs.md` (any
-   case), add one entry for the stage in that file's existing style. Never create one.
+   case), add one entry for the stage in that file's existing style. Learn the style from its
+   last 20 lines, never the whole file or its `*-archive.md`. Never create one.
    An entry may name milestones, but never with "built" after one: only a run writes
    `Round R Milestone N built`, and the scripts count that phrase.
 4. **Never commit.** Propose a commit message; the human commits.
@@ -111,9 +116,10 @@ ask whether to go on. A pass without a `**Hashes:**` line can't be checked; say 
 |---|---|
 | Scope, requirements, product behaviour | `goal.md` |
 | Engineering design, content, timings | `plan.md` |
+| Screen layout and flow | `mockups/`, as listed in plan.md |
 | Order, environment, formats, process, verification | `implem-plan.md` |
 
-During a run, goal.md and plan.md are read-only. If the plan turns out to be wrong,
+During a run, goal.md, plan.md and `mockups/` are read-only. If the plan turns out to be wrong,
 the run takes the better approach and records it under *Plan deviations* in
 REVIEW.md. It never chooses silently, and never rewrites the plan.
 
@@ -136,6 +142,7 @@ One word per idea, used the same way in every stage and document.
 | **changelog** | `CHANGELOG.md`, `CHANGES.md` or `bugs.md`, whichever exists. Never created by Claude; if none exists, logging is off. |
 | **sentinel** | `.goal-running` at the repo root, present only while a run is in progress. |
 | **🔴 step** | A task allowed to use the network or real model calls, within a budget. |
+| **archive** | `goal-archive.md`, `plan-archive.md`, `implem-plan-archive.md` and `*-round*.md`: finished work the verifier still enforces. Pointer lines (`**Achieved:**` in goal.md, `**Archived sections:**` in plan.md) say what's there. Read an archive only when the user asks or the stage file says to (`docs` reads the implem-plan and REVIEW archives). |
 
 ## After preflight: the run (the human starts it)
 

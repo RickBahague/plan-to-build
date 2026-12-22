@@ -5,7 +5,8 @@ build it. "Declared complete" has turned out not to be complete before; a fresh
 reviewer going requirement by requirement is what catches it. This stage changes no
 code: gaps become the next round's work.
 
-**Reads:** `goal.md`, `implem-plan.md`, `REVIEW.md`, and the repo.
+**Reads:** `goal.md`, `implem-plan.md`, `REVIEW.md`, `mockups/` if it exists, and the
+repo.
 **Writes:** `result-review.md`, and the stage's changelog entry if the repo has a
 changelog.
 
@@ -30,8 +31,13 @@ that file may ask the user for permission; tell them to allow it.
 
 Start the `plan-reviewer` agent with **file paths only**:
 
-> Result review. Documents: `<goal.md>`, `<implem-plan.md>`, `<REVIEW.md>`.
+> Result review. Documents: `<goal.md>`, `<implem-plan.md>`, `<REVIEW.md>`[,
+> mockups: `<mockups/>`].
 > Repo: `<repo root>`. Verifier output: `<the saved file>`.
+
+Requirements listed in goal.md's `**Achieved:**` line aren't reviewed one by one: the
+full verifier run in step 1 covers them. Pass `goal-archive.md` only if the user asks
+for a full audit.
 
 No summary of the build, no opinion of it. If `plan-reviewer` isn't available, follow
 the same rule as the readiness stage: in a fresh session, review inline exactly as the
@@ -47,6 +53,8 @@ entry); otherwise stop and ask the user to install it or `/clear` first.
 | # | Requirement (goal.md) | Met? | Evidence |
 |---|---|---|---|
 | 1 | <short name> | Yes / Partly / No | <test, file, output> |
+
+Archived: <the numbers in goal.md's **Achieved:** line, or "none">, covered by the verifier run.
 
 ## Blocked and Stopped entries
 - <ID>: <genuine (cause outside the code) | covers a bug: why>

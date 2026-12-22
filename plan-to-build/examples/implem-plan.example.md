@@ -41,14 +41,14 @@ short reminders; where the two differ, this table wins.
 | 4 | Keep the verifier at least as strict. If a check is genuinely wrong, fix it and explain in REVIEW.md. | The verifier is the only definition of done |
 | 5 | Run code only with `python3`, standard library only. Add no dependencies. | goal req. 6: no installs |
 | 6 | Propose a commit message per milestone in REVIEW.md, under `### Milestone N`. The human commits. | Everything is reviewed before it enters history |
-| 7 | Add one changelog entry per milestone in `CHANGELOG.md`'s existing style, with `Round 1 Milestone N built` in its first line. | Only a run writes "built", so planning entries can't count |
+| 7 | Add one changelog entry per milestone in `CHANGELOG.md`'s existing style (learn it from the last 20 lines, not the whole file), with `Round 1 Milestone N built` in its first line. | Only a run writes "built", so planning entries can't count |
 | 8 | At a milestone's checkpoint, write what to review under `## Checkpoint N` in REVIEW.md and keep going. | Unattended runs shouldn't wait |
 | 9 | Mark a task `[!]` only for causes outside the code, with a Blocked entry: the reason, what you tried, what the human should do. Fix bugs. The same applies to `## Stopped`. | "Blocked" can't hide bugs |
 | 10 | Use the network only in T3.3, within the §3 budget. Tests use the fake server. | Cost, rate limits, a repeatable test suite |
 | 11 | Leave the steps in §10 to the human. | They need the user's own machine and judgment |
-| 12 | Treat goal.md and plan.md as read-only; record deviations under `## Plan deviations`. | The user's intent stays authoritative |
+| 12 | Treat goal.md, plan.md and `mockups/` as read-only; record deviations under `## Plan deviations`. | The user's intent stays authoritative |
 | 13 | Finish by running `python3 scripts/verify.py` and showing its full output. | Proof in this session, not a claim |
-| 14 | Read only what the next task needs: at session start, §0–§5 and the active milestone, `git status --short`, this round's changelog entries and REVIEW.md's `## Plan deviations`; for a task, the files it names and the plan § it cites. Don't read archives, `evidence/`, logs or `readiness.md`. | Every line read costs attention for the rest of the session |
+| 14 | Read only what the next task needs: at session start, §0–§5 and the active milestone, `git status --short`, the changelog's entries for round 1 (`grep -n 'Round 1 ' CHANGELOG.md`, then its last 20 lines) and REVIEW.md's `## Plan deviations`; for a task, the files it names and the plan § it cites. Don't read archives (`*-archive.md`, `*-round*.md`), `evidence/`, logs or `readiness.md` unless the user asks: the verifier enforces earlier rounds. | Every line read costs attention for the rest of the session |
 
 ## 2. Scope
 | In scope for `/goal` | Human only |

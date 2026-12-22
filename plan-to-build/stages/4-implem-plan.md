@@ -16,6 +16,8 @@ write the short project `CLAUDE.md` and copy the scripts the run needs into the 
   ask the user to leave it.
 - If `readiness.md` is missing, or its latest pass has a Blocker whose status isn't
   *fixed*, *answered* or *rejected*, stop: "Run `/plan-to-build readiness` first."
+- If `plan.md` has no `**Architecture approved:**` line, stop: "The user hasn't
+  approved the mockups, architecture and tools. Run `/plan-to-build plan` first."
 - **Changed since review?** Run the hash command in SKILL.md (*Changed since review*)
   and compare it with the `**Hashes:**` line of the latest pass in `readiness.md`. On a
   mismatch, say which file changed, recommend `plan` (only goal.md changed) or
@@ -121,7 +123,7 @@ the kinds below, as fit the project. Each check says which task adds it.
 | Substance | Traceability still holds; content is present, not just files |
 | Contracts | Schemas valid; fixtures validate |
 | End to end | An offline run over fixtures gives the expected output |
-| Build, UI, ops files | Strict build; key screens; `plutil -lint`, `bash -n` |
+| Build, UI, ops files | Strict build; key screens match their mockup's elements and states; `plutil -lint`, `bash -n` |
 | Budget | Live-call limits not exceeded |
 | Safety | No secrets; nothing staged in git; sibling-repo hashes unchanged |
 
@@ -133,7 +135,9 @@ the kinds below, as fit the project. Each check says which task adds it.
 **T1.n Verifier** exactly as the template words it: the verifier's own tests feed it
 each bad input and see it fail. For every task:
 - a stable ID (`T<milestone>.<n>`), a bold name, and the files it touches in the heading;
-- a plan § reference (rule 14 has the run read only that section);
+- a plan § reference (rule 14 has the run read only that section); a task that builds
+  a screen or visible output also names its mockup file, and its test checks the
+  mockup's elements and states;
 - 3–6 bullets of what to build, its tests, and a **Verify** command. A task with no
   command to run (a 🔴 smoke run, a report) uses a verifier check:
   `<verify cmd> --only V<n>`;
@@ -186,7 +190,7 @@ success string.
 - [ ] §1 keeps every template rule with its *Why*; special cases added; cross-round rules also one line in CLAUDE.md
 - [ ] §2 has the scope table, `Round: 1` and the `Changelog:` line
 - [ ] §4 checks substance; milestone 1 ends with T1.n Verifier and its bad-input tests
-- [ ] Every task has an ID, files, a plan §, tests and a Verify command
+- [ ] Every task has an ID, files, a plan §, tests and a Verify command; UI and output tasks name their mockup
 - [ ] Traceability lists every goal requirement; human steps are a numbered list
 - [ ] No `<placeholder>` left in implem-plan.md, CLAUDE.md or `scripts/verify.py`
 - [ ] CLAUDE.md is 20 lines or fewer (or adds no more than 20 to an existing one)

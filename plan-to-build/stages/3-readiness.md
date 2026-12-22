@@ -17,9 +17,12 @@ it exists, `implem-plan.md`.
 - Resolve three absolute paths: `stages/3-readiness-checklist.md` in this skill's
   folder (the base directory given when the skill loaded), and `goal.md` and `plan.md`
   in the repo. Add `implem-plan.md` if it exists. Check each path exists.
+  Don't pass `goal-archive.md` or `plan-archive.md` unless the user asks: the verifier
+  covers archived requirements.
 - The reviewer can read but can't run commands. Run the commands that check
-  *Environment on disk* (each version command and hash it lists) and save their
-  output to a file outside the repo (`mktemp`). The reviewer compares the two.
+  *Environment on disk* (each version command and hash it lists), and `shasum -a 256
+  mockups/*` if plan.md has a *Mockups* table, and save their output to a file outside
+  the repo (`mktemp`). The reviewer compares the two.
 
 ## 1. Hand off the review
 
@@ -71,6 +74,12 @@ the reviewer's evidence yourself: a finding that's wrong on the facts is marked
 - **Anything that changes scope or what a requirement means** is the user's decision.
   Ask one question at a time with a recommended default, then apply the answer and
   record it as `[ANSWER]` in goal.md.
+- **Anything that changes a mockup, plan.md §1 or *Tools*** (a screen, state or
+  control; a component, data store, outside system or tool added, removed or swapped)
+  is also the user's decision: the user signed off on all three in stage 2. After a
+  mockup change, recompute its hash in the *Mockups* table. Show the change, ask for approval, and on approval
+  update the date in the `**Architecture approved:**` line. A missing approval line
+  is fixed the same way, never written without the user's yes.
 - Fix every Blocker. Fix Should-fix findings unless the user declines; record why.
   Nits are optional.
 - Keep goal.md, plan.md and implem-plan.md consistent after each fix. Never renumber
@@ -99,6 +108,7 @@ this review. If this stage changes either file again, record them again.
 - [ ] Recorded every finding in `readiness.md` under a new pass, with a status for each
 - [ ] Checked the reviewer's evidence; rejected findings say why
 - [ ] Asked the user about every fix that changes scope or a requirement's meaning
+- [ ] Asked the user to approve every change to a mockup, §1 or *Tools*; the `**Architecture approved:**` line is current
 - [ ] Fixed every Blocker in goal.md / plan.md / implem-plan.md, and the Should-fix findings not declined
 - [ ] Ran another pass if there were blockers; no Blocker in the latest pass is still open
 - [ ] The latest pass ends with `**Hashes:**` for goal.md and plan.md as they are now

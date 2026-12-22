@@ -7,8 +7,9 @@ implem-plan at the start of every session, and long plans dilute attention, so o
 the active round stays in `implem-plan.md`.
 
 **Reads:** `implem-plan.md`, `goal.md`, `plan.md`, `result-review.md` if it exists,
-`REVIEW.md`, the repo's `scripts/`, and `stages/4-implem-plan.md`, whose rules each
-part of the new round follows. **Writes:** `implem-plan.md`, `implem-plan-archive.md`,
+`REVIEW.md`, `fixes.md` if it exists (the `/bug-to-fix` log, never its archive), the
+repo's `scripts/`, and `stages/4-implem-plan.md`, whose rules each part of the new
+round follows. **Writes:** `implem-plan.md`, `implem-plan-archive.md`, the changelog's `<base>-archive.md`,
 `REVIEW-round<R>.md`, `result-review-round<R>.md`, a fresh `REVIEW.md`, `CLAUDE.md`
 (rules that now hold across rounds), `SECTIONS` in `scripts/verify.py`, and updated
 script copies in `scripts/`.
@@ -22,8 +23,10 @@ script copies in `scripts/`.
 - **New scope goes through goal and plan first.** Fixing gaps against existing
   requirements needs no change to goal.md or plan.md. New requirements or new design
   do: if they aren't in goal.md and plan.md yet, stop and say "Run `/plan-to-build
-  interview` (it fills the gaps in the existing goal.md), then `plan` and
-  `readiness`, then come back to `round`." If they are, check readiness saw them: run
+  interview` (it archives the requirements the last review found met and fills the
+  gaps in goal.md), then `plan` (it archives the finished plan sections) and
+  `readiness`, then come back to `round`." Never read `goal-archive.md` or
+  `plan-archive.md` here. If they are, check readiness saw them: run
   the hash command in SKILL.md (*Changed since review*) and compare it with the
   `**Hashes:**` line of the latest pass in `readiness.md`. On a mismatch, say which
   file changed, recommend `plan` (only goal.md changed) or `readiness`, and ask
@@ -52,6 +55,10 @@ Run `python3 scripts/check_plan_state.py` (and, if an archive exists, add
   `implem-plan-archive.md` under `# Round R` (create the file if it's the first
   archive). Keep task lines exactly as they are, so `--archive` can check that new IDs
   don't collide. A finished round's task lines are all `[x]` or `[!]`.
+- If §2 names a changelog, move its entries to `<base>-archive.md` (`CHANGELOG-archive.md`
+  for `CHANGELOG.md`), appended under `# Round R`. Keep the file's title and any preamble
+  in the changelog, and leave one line in it: `> Entries through round R: <base>-archive.md.`
+  Never read the archive here. Entries for round R+1 then go in a short changelog.
 - Move `REVIEW.md` to `REVIEW-round<R>.md`, and `result-review.md` to
   `result-review-round<R>.md`, with plain `mv` (never `git mv`: the human stages and
   commits). Old checkpoints and commit messages then can't satisfy this round's checks.
@@ -74,8 +81,15 @@ for each part:
 - §4: the verifier keeps every existing check. This round only adds checks and changes
   `SECTIONS` in `scripts/verify.py` to the new range; never weaken or remove one. A
   task in milestone 1 adds the new checks and their bad-input tests.
-- Traceability: this round's requirements and gaps → task → test. Earlier
-  requirements stay covered by the verifier's existing checks; say so in one line.
+- **Recurring fixes become checks.** If `fixes.md` exists, read its entries (never
+  `fixes-archive.md`). Where two or more entries touch the same file or component, or
+  share a root cause (a class of bug such as unnormalized input or a missing error
+  path), propose one verifier check that would have caught them all. Ask the user
+  which to adopt (recommended: all). Each adopted check is a §4 row and a milestone 1
+  task with bad-input tests, and it names the `BF-<n>` entries it covers.
+- Traceability: this round's requirements and gaps → task → test, plus one row per
+  adopted fix check (`BF-<n>, …` → task → test). Earlier requirements stay covered by
+  the verifier's existing checks; say so in one line.
 - Rules that now hold across rounds move to `CLAUDE.md`; long reference material moves
   to separate files, linked by path.
 
@@ -99,9 +113,11 @@ not print the success string.
 - [ ] No `.goal-running`; the new round's scope is in goal.md and plan.md (or is gap fixes only), and their hashes match the latest readiness pass
 - [ ] The scripts read the current plan, or I converted it (IDs and states kept, deviation recorded) or asked
 - [ ] Round R archived: plan sections in `implem-plan-archive.md`, `REVIEW-round<R>.md`, `result-review-round<R>.md`
+- [ ] If §2 names a changelog: round R's entries are under `# Round R` in `<base>-archive.md`, and the changelog keeps its title and the pointer line
 - [ ] A fresh REVIEW.md from the template
 - [ ] `Round: R+1`; milestones from 1; IDs `R<R+1>.<m>.<n>`; same `Changelog:` line
 - [ ] §0 keeps every earlier round's checks passing; the verifier only gains checks and a new `SECTIONS`
+- [ ] If `fixes.md` exists: proposed a verifier check for each group of recurring fixes, and added the ones the user adopted to §4, milestone 1 and traceability
 - [ ] Script copies compared; any update recorded under *Plan deviations*
 - [ ] `check_plan_state.py --archive implem-plan-archive.md`: P0, P4, P8 pass; P1 fails
 - [ ] Logged a changelog entry, if the repo has a changelog, with no "built" after a milestone

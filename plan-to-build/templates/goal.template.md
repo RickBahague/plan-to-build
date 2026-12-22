@@ -1,4 +1,8 @@
 # <Project> — Goal
+<!-- From a later round on, interview moves the requirements a result review found met
+     to goal-archive.md and adds here: **Achieved:** requirements <numbers> are in
+     goal-archive.md, enforced by scripts/verify.py; read it only if asked. Next
+     requirement number: <n>. -->
 
 ## Purpose
 <who it's for, what problem it solves, what success looks like. The user's own words,

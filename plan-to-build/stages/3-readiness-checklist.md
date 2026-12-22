@@ -17,13 +17,31 @@ Grade each finding:
 - [ ] Every open question has an `[ANSWER]`.
 - [ ] Nothing contradicts plan.md. Where the two disagree on scope or behaviour, goal.md
   wins; say which document needs the fix.
+- [ ] If goal.md has an `**Achieved:**` line: no active requirement uses a number it
+  lists, and new requirements start at its *Next requirement number*. Archived
+  requirements are out of this review (the verifier enforces them); don't ask for
+  `goal-archive.md`.
 
 ## plan.md
 
 - [ ] Every decision has a *Why*.
 - [ ] §1 has a Mermaid architecture diagram. Every component section, data store,
   outside system and 🔴 step is in it, and nothing in it is missing from the text.
-  No diagram is a Blocker; one that disagrees with the text is a Should fix.
+  A node whose section is named in the `**Archived sections:**` line counts as
+  covered. No diagram is a Blocker; one that disagrees with the text is a Should fix.
+- [ ] *Mockups* lists a wireframe in `mockups/` for every screen or visible output goal.md
+  names, or reads "None" and goal.md names none. Each file exists and its hash
+  matches the environment output file. Every requirement about what a user sees is
+  served by a mockup, and every component a mockup implies (data shown, actions) is
+  in §1. A screen with no mockup, or a hash mismatch, is a Blocker: the user hasn't
+  approved what will be built.
+- [ ] plan.md has the `**Architecture approved:**` line with a date. A missing line is
+  a Blocker: the user hasn't signed off on what will be built or with what.
+- [ ] *Tools* lists every tool the decisions, components and milestones use, each with
+  a use, a version or source, a *Why*, rejected alternatives and an install path. Each
+  tool on disk is in *Environment on disk*; each one that isn't is installed by a run
+  task or is human-only. Each runs somewhere in §1 or the lines under it. A tool used
+  elsewhere in plan.md but missing from *Tools* is a Should fix.
 - [ ] Every goal requirement is served by a decision or component, and could be tested.
   A requirement that nothing will test is a Blocker.
 - [ ] *Still open* reads "Nothing blocking", and nothing elsewhere is left undecided
