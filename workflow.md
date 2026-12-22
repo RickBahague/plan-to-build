@@ -275,8 +275,9 @@ still reads the whole file, but it costs no model context.
 
 `round` also reads `fixes.md`, an optional log of fixes made between rounds, with one
 `BF-<n>` entry per fix, and proposes verifier checks for fixes that recur. The stage file
-calls it the `/bug-to-fix` log, after a companion skill that isn't in this repo. Without a
-`fixes.md`, `round` skips this step.
+calls it the `/bug-to-fix` log, after a companion skill that isn't in this repo. That skill
+has a Claude Code version and a Cursor version, which write the same `fixes.md` format.
+Without a `fixes.md`, `round` skips this step.
 
 ---
 
