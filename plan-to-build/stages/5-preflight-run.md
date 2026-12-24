@@ -46,12 +46,33 @@ would vanish with it.
   mismatch, say which file changed, recommend `plan` (only goal.md changed) or
   `readiness`, and ask whether to go on.
 
+## Later preflights: what can be skipped
+
+implem-plan §2 may hold a `Last preflight:` line: the record of the last preflight that
+passed, kept when the plan changed. Compare it with today:
+
+| Step | Skip | Only if |
+|---|---|---|
+| 5. Asking about `/goal` | The question; use the recorded mode | The line's Claude Code version equals `claude --version` |
+| 7. Trying the hooks | The whole step | The recorded mode is fallback, and the line's `hooks` hash equals the one from step 7's command, run after step 6 |
+| Telling the user how to start | The parts that haven't changed (see there) | The question was skipped, so the mode is the same |
+
+Everything else runs every round, because it depends on the repo as it is now. If there
+is no such line, a value is missing from it, or the user's notes say `full`, skip
+nothing. Name each skipped step in the report, with the matching value.
+
 ## Steps
+
+From round 2 on, do step 2 before step 1: the verifier already runs some of the commands.
 
 1. **Dry-run the commands (S).** Collect every command the run will use: the verify,
    test, lint, run and add-dependency commands in `CLAUDE.md` and implem-plan §1, every
    task's Verify command, and any command a rule gives to agents or scripts. Run each
-   exactly as written, from S's root, with a time limit, except for two kinds:
+   distinct command once, exactly as written, from S's root, with a time limit, except
+   for three kinds:
+   - a command that a check in `scripts/verify.py` runs with identical arguments, if that
+     check passed in step 2: it's proven, so report it as "OK (V<n>)". If the arguments
+     differ at all, or the check didn't pass, run it;
    - an add-dependency command: check that the tool exists (`<tool> --version`); don't
      add anything;
    - a 🔴 command (network or real model calls, see implem-plan §3): check only that
@@ -68,10 +89,21 @@ would vanish with it.
    - **FAIL**: a missing tool that no task installs, a wrong flag, a syntax error, a
      crash, a wrong path. Fix the command in R's `implem-plan.md` or `CLAUDE.md` (the
      command, not the tool), say what you changed, and re-run in S.
-2. **Run the skeleton verifier (S).** `<verify cmd>` must exit non-zero and end with
+2. **Run the verifier (S).** `<verify cmd>` must exit non-zero and end with
    `RESULT:`, with V1 failing on P1. The success string must not appear. Run
-   `python3 scripts/check_plan_state.py`: P0 and P8 pass, P1 fails. Phase-gated mode:
-   `<verify cmd> --through 1` must also fail, without the phase string.
+   `python3 scripts/check_plan_state.py`: P0 and P8 pass, P1 fails.
+   - **Round 1:** the verifier is the skeleton, so V2 is PENDING. Phase-gated mode:
+     `<verify cmd> --through 1` must also fail, without the phase string.
+   - **Round 2 and later:** add `--archive implem-plan-archive.md` to the
+     `check_plan_state.py` command; P4 must pass too (no task ID repeats an archived one).
+     In the verifier's output, **every check except V1 must PASS**: they are the earlier
+     rounds' checks, and the run must not start on a regression. If one fails, run
+     `<verify cmd> --only <ID>` in R. If it passes there, the scratch copy caused it
+     (an absolute path, for example): say so. If it fails there too, it's a FAIL: the
+     user fixes it before the run, or, if a task in this round is meant to fix it, name
+     the task and ask whether to go on. Phase-gated mode: to run the suite only once, use
+     `<verify cmd> --through 1` as the full run and `<verify cmd> --only V1` for the
+     whole range; neither may print the success string or the phase string.
 3. **Changelog (R).** If §2 names a file, it must exist at R's root. If it doesn't, the
    user creates it (or runs `/log-change`) or changes §2 to `Changelog: none`. Never
    create it.
@@ -79,14 +111,15 @@ would vanish with it.
    `python3 scripts/snapshot_hashes.py snapshot <dir>...` in R, then `check`, which must
    print `SIBLINGS: UNCHANGED`. If R uses git, make sure `.sibling-hashes.json` is in
    `.gitignore` (it holds absolute paths); add the line if it's missing, and say so.
-5. **`/goal` or the fallback.** Ask the user: "Type `/` in Claude Code and look for
-   `/goal`. Is it listed?" Recommend checking with the Claude Code they'll run with. Also
+5. **`/goal` or the fallback.** Unless the table above lets you skip it, ask the user:
+   "Type `/` in Claude Code and look for `/goal`. Is it listed?" Recommend checking with the Claude Code they'll run with. Also
    run `claude --version` and compare it with *Environment on disk* in plan.md; report a
    difference. `/goal` must keep going task after task, stop only on the condition seen
    in the session, and resume from the files given the same line. If it's missing, or
    the user knows it doesn't behave like that, use the fallback.
 6. **Settings (R).** Merge into R's `.claude/settings.local.json` (this machine only),
-   keeping everything already there. Use the `update-config` skill if it's available.
+   keeping everything already there. Read it first, and write only what's missing or
+   different. Use the `update-config` skill if it's available.
    If R uses git, make sure `.claude/settings.local.json` is in `.gitignore`; add the
    line if it's missing, and say so. Always:
    ```json
@@ -116,7 +149,14 @@ would vanish with it.
    and the guard would stop it. If R's settings already hold `stop_hook.py` or
    `guard_sentinel.py` entries from an earlier fallback run, remove those two entries,
    keep the scripts, and say so.
-7. **Try the hooks (fallback only).** Copy both hook scripts into S's `scripts/` too, then,
+7. **Try the hooks (fallback only).** First get the hooks hash, in R. It covers the
+   registered hooks (with the verify command), both scripts, and the constants the Stop
+   hook reads from `verify.py`:
+   ```bash
+   python3 -c 'import hashlib,json; b=json.dumps(json.load(open(".claude/settings.local.json")).get("hooks",{}),sort_keys=True); b+="".join(open("scripts/"+f).read() for f in ("stop_hook.py","guard_sentinel.py")); b+="".join(l for l in open("scripts/verify.py") if l.startswith(("SUCCESS","TOTAL_TIMEOUT"))); print(hashlib.sha256(b.encode()).hexdigest()[:12])'
+   ```
+   If the table above lets you skip the trial, go to step 8. Otherwise copy both
+   hook scripts into S's `scripts/` too, then,
    with R's and S's literal paths in place of `<R>` and `<S>`:
    - in R, with no `.goal-running`: run the Stop hook command with
      `CLAUDE_PROJECT_DIR=<R>`. It must exit 0 at once;
@@ -132,20 +172,24 @@ would vanish with it.
 8. **Clean up.** Delete S. Check that R has no `.goal-running`.
 9. **Record it (R).** Only if nothing still fails, write this line in implem-plan §2,
    directly under `Changelog:`, replacing any earlier one:
-   `Preflight: Round <R>, <date>, <`/goal` | fallback> mode`. `/plan-to-build status`
-   reads it: the settings from step 6 outlast a round, so they can't show that this
-   round had its preflight. If something still fails, remove any earlier line.
+   `Preflight: Round <R>, <date>, <`/goal` | fallback> mode, Claude Code <version>`, and
+   in fallback mode `, hooks <hash>` after it. Delete any `Last preflight:` line.
+   `/plan-to-build status` reads the new one: the settings from step 6 outlast a round, so they can't show that this
+   round had its preflight. If something still fails, there must be no `Preflight:` line:
+   rename an earlier one to `Last preflight:`.
 
 ## The report
 
-A table: step | repo (R or S) | command | result (OK, not built yet, FAIL, fixed). Then
+A table: step | repo (R or S) | command | result (OK, not built yet, FAIL, fixed, skipped). Then
 the mode (`/goal` or fallback), the run model from §0, what was written to R, and
 anything the user must fix before the run. If anything still fails, say the run isn't ready and stop there.
 
 ## Then tell the user how to start the run
 
 The run follows implem-plan.md and `CLAUDE.md`, not this skill. Give the user these
-steps, filled in for their mode:
+steps, filled in for their mode. If the `/goal` question was skipped,
+give only the command from §0, the line or prompt to paste, any new commands to allow
+under *Permissions*, and what changed since the last run; offer the full steps.
 
 1. **Permissions.** Allow the project's routine commands (`/permissions`, or
    `/fewer-permission-prompts` after a supervised session), so the run doesn't stall.
@@ -192,21 +236,23 @@ but the user; an entry that covers a bug means the run failed.
 
 - [ ] goal.md and plan.md match the hashes in the latest readiness pass (or the user chose to go on)
 - [ ] Made the scratch copy S with the one-line command; later commands use R's and S's literal paths
-- [ ] Dry-ran every command as written in S (🔴 and add-dependency commands: tool checked, not run); fixed and re-ran any FAIL
-- [ ] Skeleton verifier fails with `RESULT:` and no success string; P0 and P8 pass, P1 fails
+- [ ] If §2 has a `Last preflight:` line: compared it with today; skipped only what the table allows, and reported each skip
+- [ ] Dry-ran every distinct command as written in S (🔴 and add-dependency commands: tool checked, not run; commands a passing check ran: not repeated); fixed and re-ran any FAIL
+- [ ] The verifier fails with `RESULT:` and no success string; P0 and P8 pass, P1 fails
+- [ ] Round 2 and later: every check except V1 passes; P4 passes with `--archive`
 - [ ] The changelog named in §2 exists in R (or §2 says `none`)
 - [ ] Sibling snapshot taken in R and `.sibling-hashes.json` ignored (if siblings are read)
-- [ ] Asked the user whether `/goal` is listed; compared `claude --version` with plan.md
+- [ ] Asked the user whether `/goal` is listed (or skipped it); compared `claude --version` with plan.md
 - [ ] Merged `BASH_DEFAULT_TIMEOUT_MS` into R's `.claude/settings.local.json`, kept out of git
-- [ ] Fallback only: copied and registered both hooks in R, and tried them (R exit 0, S exit 2, guard exit 2; still no sentinel in R)
+- [ ] Fallback only: copied and registered both hooks in R, and tried them (R exit 0, S exit 2, guard exit 2; still no sentinel in R) or skipped the trial on a matching hash
 - [ ] `/goal` mode: no plan-to-build hooks left in R's settings
 - [ ] Deleted S; no `.goal-running` in R
-- [ ] Nothing still fails: wrote `Preflight: Round <R>, …` under `Changelog:` in implem-plan §2 (otherwise there is no such line)
+- [ ] Nothing still fails: wrote `Preflight: Round <R>, …` under `Changelog:` in implem-plan §2 with the Claude Code version (and hooks hash in fallback mode) (otherwise there is no such line)
 - [ ] Reported, then gave the user the steps to start the run, for their mode, with the run model's command
 - [ ] Logged a changelog entry, if the repo has a changelog, with no "built" after a milestone
 
 ## Done when
 
-Every command ran as written, the skeleton fails as it should, and the run's mode is
+Every command ran as written, the verifier fails only as it should, and the run's mode is
 set up in the real repo. Then: "Next: set permissions, then start a new `claude`
 process and the run as above. After it: `/plan-to-build review` in a fresh session."

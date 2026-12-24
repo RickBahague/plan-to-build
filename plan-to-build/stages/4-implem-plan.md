@@ -25,7 +25,8 @@ write the short project `CLAUDE.md` and copy the scripts the run needs into the 
 - If `implem-plan.md` already exists with ticked tasks, this isn't a first round: stop
   and point to `/plan-to-build round`. If it exists with every task open, read it, say
   what's there, and update it in place to match goal.md and plan.md; don't start over.
-  Remove its `Preflight:` line, if it has one: the updated plan needs a new preflight.
+  Rename its `Preflight:` line, if it has one, to `Last preflight:`: the updated plan
+  needs a new preflight, which reads the old line.
 - **Ask the user, one question at a time, with a recommended default:**
   1. **Git.** If the repo isn't a git repository: "Will you run `git init`?" Never run
      it yourself. If they won't, drop `git status --short` from rule 14 and CLAUDE.md;
@@ -108,8 +109,8 @@ one line in `CLAUDE.md`.
 **§2 Scope.** Two columns, *In scope for `/goal`* and *Human only* (judgment,
 credentials, OS permissions, installs outside the repo, deploys, commits). Below it,
 exactly two lines that the scripts read: `Round: 1`, and `Changelog: <file>` or
-`Changelog: none` from your question. Preflight adds a third, `Preflight:`; never write
-it here.
+`Changelog: none` from your question. Preflight adds a third, `Preflight:`, which
+becomes `Last preflight:` when the plan changes; never write either from scratch.
 
 **§3 Live-call budget.** One row per 🔴 task, with its limit.
 

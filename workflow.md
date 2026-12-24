@@ -14,7 +14,7 @@ to them.
 | 2 | Plan | `/plan-to-build plan` | Same session or fresh | Opus | `plan.md`, `mockups/` (and `plan-archive.md` from round 2) | You approved the mockups, then §1 (a Mermaid architecture diagram) and the *Tools* table; decisions have a *Why*; *Environment on disk* includes `claude --version`; "Still open: nothing blocking" |
 | 3 | Readiness | `/plan-to-build readiness` | Any session; the review runs in the `plan-reviewer` subagent | Opus (the reviewer is pinned to Opus) | `readiness.md`, fixes to goal/plan | No blockers left. Repeat the step if there were any (2–3 passes is normal) |
 | 4 | Implem-plan | `/plan-to-build implem`, then `/plan-to-build readiness` again | Normal mode; readiness in a fresh session | Opus | `implem-plan.md`, `CLAUDE.md`, `REVIEW.md`, `scripts/`; a readiness pass on them | §0 names the run model and has the `/goal` line and the fallback prompt; §2 has `Round:` and `Changelog:`; every task names files, a plan § and a Verify command; the readiness pass lists implem-plan |
-| 5 | Preflight | `/plan-to-build preflight` | Dry run in a scratch copy; fallback hooks in the real repo | Opus | A report | Commands run as written; `/goal` is available (or the fallback hooks are set up in the real repo); the skeleton verifier fails |
+| 5 | Preflight | `/plan-to-build preflight` | Dry run in a scratch copy; fallback hooks in the real repo | Opus | A report | Commands run as written; `/goal` is available (or the fallback hooks are set up in the real repo); the verifier fails only on open work |
 | 6 | Permissions | `/permissions` or `/fewer-permission-prompts` | The repo | — | Settings | Routine commands allowed; `git commit`/`push`, sudo and deploys are not |
 | 7 | Run | `claude --model <run model>`, then paste the §0 line | The repo, fresh session | The run model in §0 (default Sonnet) | Code, tests, `REVIEW.md`, changelog entries | The verifier's success string appears in the session |
 | 8 | Hand-off and review | Your checks, then `/clear` and `/plan-to-build review` | You; then a fresh session, the review in `plan-reviewer` | Opus (reviewer pinned) | `result-review.md` | Everything in [After the run](#8-after-the-run); every requirement has a verdict |
@@ -155,12 +155,19 @@ Run `/plan-to-build preflight` in the repo. It:
   `.claude/settings.local.json`, so Claude's Bash tool waits for the whole verifier
   instead of its 120 s default;
 - confirms that the changelog named in §2 exists;
-- runs the skeleton `scripts/verify.py` once. It must fail, with no success string;
+- runs `scripts/verify.py`. It must fail, with no success string. From round 2 on, only the
+  plan-state check may fail: every earlier round's check must still pass;
 - snapshots any sibling repos the plan reads;
 - if nothing still fails, records `Preflight: Round <R>, …` in implem-plan §2, which
   `/plan-to-build status` reads.
 
 The report says which repo each step ran in, and ends with the steps to start the run.
+
+**From round 2 on it's shorter.** It doesn't ask about `/goal` again if your Claude Code
+version is the same, doesn't try the fallback hooks again if they haven't changed, doesn't
+repeat commands the verifier already ran, and gives you only the start steps that
+matter. It compares with the `Last preflight:` line in implem-plan §2, and the report names
+what it skipped. To skip nothing, run `/plan-to-build preflight full`.
 
 **Your part:** fix anything the report says failed, in the real repo, before going on.
 (`stages/5-preflight-run.md`.)
