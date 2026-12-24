@@ -76,7 +76,7 @@ paginate: true
 <!-- plan-to-build docs: Round <R> -->
 ```
 
-`/plan-to-build` with no argument reads that comment to tell whether the deck is
+`/plan-to-build status` reads that comment to tell whether the deck is
 current. Then one slide per item, separated by `---` lines:
 
 1. **Title:** project name, Round R, today's date, and the verifier's success string.

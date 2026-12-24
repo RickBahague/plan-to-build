@@ -8,8 +8,9 @@ isn't a stage of this skill.
 **Reads:** implem-plan §0–§5 and every task's Verify line, `CLAUDE.md`, the repo's
 `scripts/`. **Writes:** in the real repo, `.claude/settings.local.json` and, in
 fallback mode, `scripts/stop_hook.py` and `scripts/guard_sentinel.py`; a sibling
-snapshot if the plan reads sibling repos; `.gitignore` lines (steps 4 and 6); and
-fixes to a command in `implem-plan.md` or `CLAUDE.md` that fails (step 1).
+snapshot if the plan reads sibling repos; `.gitignore` lines (steps 4 and 6);
+fixes to a command in `implem-plan.md` or `CLAUDE.md` that fails (step 1); and the
+`Preflight:` line in implem-plan §2 (step 9).
 Everything else happens in a scratch copy. The report goes in your reply.
 
 ## Two repos, always named
@@ -129,6 +130,11 @@ would vanish with it.
    Check that R still has no `.goal-running`: if it has, a variable was empty, so the
    test ran in the wrong repo.
 8. **Clean up.** Delete S. Check that R has no `.goal-running`.
+9. **Record it (R).** Only if nothing still fails, write this line in implem-plan §2,
+   directly under `Changelog:`, replacing any earlier one:
+   `Preflight: Round <R>, <date>, <`/goal` | fallback> mode`. `/plan-to-build status`
+   reads it: the settings from step 6 outlast a round, so they can't show that this
+   round had its preflight. If something still fails, remove any earlier line.
 
 ## The report
 
@@ -195,6 +201,7 @@ but the user; an entry that covers a bug means the run failed.
 - [ ] Fallback only: copied and registered both hooks in R, and tried them (R exit 0, S exit 2, guard exit 2; still no sentinel in R)
 - [ ] `/goal` mode: no plan-to-build hooks left in R's settings
 - [ ] Deleted S; no `.goal-running` in R
+- [ ] Nothing still fails: wrote `Preflight: Round <R>, …` under `Changelog:` in implem-plan §2 (otherwise there is no such line)
 - [ ] Reported, then gave the user the steps to start the run, for their mode, with the run model's command
 - [ ] Logged a changelog entry, if the repo has a changelog, with no "built" after a milestone
 

@@ -6,8 +6,9 @@ description: >
   Use when the user asks to interview them for a goal, flesh out or write goal.md or
   plan.md, check whether a plan is ready, write an implem-plan, make a plan runnable
   with /goal, preflight a run, review a finished build against its goal, add a
-  Round 2, or document a finished build as a slide deck.
-argument-hint: "[interview|plan|readiness|implem|preflight|review|round|docs] [notes]"
+  Round 2, document a finished build as a slide deck, or say where a project stands
+  and what comes next.
+argument-hint: "[status|interview|plan|readiness|implem|preflight|review|round|docs] [notes]"
 disable-model-invocation: true
 ---
 
@@ -26,6 +27,7 @@ notes for it. Aliases: `implem-plan` is `implem`, `preflight-run` is `preflight`
 
 | Argument | Stage | Read | Writes |
 |---|---|---|---|
+| `status` | None: where the project stands (below) | Only `scripts/status.py`'s output | Nothing |
 | `interview` | Interview → goal | `stages/1-interview-goal.md` | `goal.md`, `goal-archive.md` |
 | `plan` | Plan | `stages/2-plan.md` | `plan.md`, `mockups/`, `plan-archive.md` |
 | `readiness` | Readiness review | `stages/3-readiness.md` | `readiness.md`, fixes to goal/plan/implem-plan |
@@ -41,8 +43,15 @@ files (`goal.md`, `plan.md`, …) are in the user's repo, the current folder. Co
 run from the repo root and use the repo's own copies: `python3
 scripts/check_plan_state.py` means the repo's `scripts/`.
 
-**No argument, or one not in the table:** don't start a stage. Look at which project
-files exist and say which stage comes next and why:
+**`status`, no argument, or one not in the table:** don't start a stage. From the repo
+root, run this skill's own copy of the script:
+```bash
+python3 "<this skill's folder>/scripts/status.py"
+```
+Show its output as it is, then stop. Don't open the project's documents to check or
+expand it, and skip *Every stage* below: status has no checklist and no changelog
+entry. The script applies these rules, plus the state of the run. Use the table
+yourself only if the script can't run, and say so:
 
 | Repo has | Next |
 |---|---|
@@ -53,7 +62,8 @@ files exist and say which stage comes next and why:
 | goal.md or plan.md doesn't match the `**Hashes:**` of the latest readiness pass | `plan` if only goal.md changed, else `readiness` (below) |
 | A ready plan, no `implem-plan.md` | `implem` |
 | `implem-plan.md`, and the latest readiness pass doesn't list implem-plan | `readiness` |
-| `implem-plan.md`, all tasks open, no `BASH_DEFAULT_TIMEOUT_MS` in `.claude/settings.local.json` | `preflight`, then the run (below) |
+| `implem-plan.md`, all tasks open, no `Preflight: Round <R>` line for the current round | `preflight` |
+| The same, with that line, or some tasks still open | Start or resume the run (below) |
 | `check_plan_state.py` passes (a finished run), no `result-review.md` | `review`, in a fresh session |
 | A `result-review.md` with gaps, or new scope | `round` |
 | A `result-review.md` all met, and no `docs/slides.md` with `plan-to-build docs: Round <R>` for the current round | `docs` (after that: done) |
@@ -162,5 +172,5 @@ the skill unavailable. The preflight stage ends by giving the user the exact ste
   `plan.example.md`, `implem-plan.example.md`.
 - `scripts/` — `check_plan_state.py`, `verify_skeleton.py`, `snapshot_hashes.py`,
   `stop_hook.py`, `guard_sentinel.py`. The implem-plan and preflight stages copy them
-  into the repo's `scripts/`; a run uses only those copies. Each documents its
-  interface in its docstring.
+  into the repo's `scripts/`; a run uses only those copies. `status.py` stays here: it
+  reads any repo and is never copied. Each documents its interface in its docstring.

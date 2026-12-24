@@ -71,7 +71,8 @@ Run `python3 scripts/check_plan_state.py` (and, if an archive exists, add
 Keep §0–§5 and rewrite them for this round, following stage 4 (`stages/4-implem-plan.md`)
 for each part:
 
-- §2: `Round: R+1`; the `Changelog:` line unchanged (check the file still exists).
+- §2: `Round: R+1`; the `Changelog:` line unchanged (check the file still exists); no
+  `Preflight:` line (this round's preflight writes its own).
 - §1: rule 7's `Round <R> Milestone N built` takes the new round number.
 - Milestones numbered from 1 again, one per section, from §6. Task IDs are
   round-prefixed: `R<R+1>.<milestone>.<n>` (`R2.1.3`), so no ID repeats an archived one.
@@ -115,7 +116,7 @@ not print the success string.
 - [ ] Round R archived: plan sections in `implem-plan-archive.md`, `REVIEW-round<R>.md`, `result-review-round<R>.md`
 - [ ] If §2 names a changelog: round R's entries are under `# Round R` in `<base>-archive.md`, and the changelog keeps its title and the pointer line
 - [ ] A fresh REVIEW.md from the template
-- [ ] `Round: R+1`; milestones from 1; IDs `R<R+1>.<m>.<n>`; same `Changelog:` line
+- [ ] `Round: R+1`; milestones from 1; IDs `R<R+1>.<m>.<n>`; same `Changelog:` line; no `Preflight:` line
 - [ ] §0 keeps every earlier round's checks passing; the verifier only gains checks and a new `SECTIONS`
 - [ ] If `fixes.md` exists: proposed a verifier check for each group of recurring fixes, and added the ones the user adopted to §4, milestone 1 and traceability
 - [ ] Script copies compared; any update recorded under *Plan deviations*

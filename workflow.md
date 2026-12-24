@@ -30,6 +30,24 @@ apply to every session there.
 Each stage reads the documents before it, writes only its own, logs to the changelog
 if the repo has one, and ends by naming the next step.
 
+### Picking up where you left off
+
+Forgot what ran last? Type `/plan-to-build status` (or `/plan-to-build` alone). It runs
+a read-only script and shows its few lines: the last step done, tasks done and open,
+the next task, what's waiting on you, what changed since its review, and the exact next
+command. You don't have to reread the documents, and neither does Claude. From a
+terminal, in the project's folder, it needs no Claude session:
+```
+python3 ~/.claude/skills/plan-to-build/scripts/status.py
+```
+It works everything out from the project's files, so it can't go stale, but it only sees
+what was written to them. If you left in the middle of an interview or a planning
+discussion, run `claude --continue` in that folder to reopen the last conversation, or
+`claude --resume` to pick an older one.
+
+A project whose preflight ran before this command existed has no `Preflight:` line, so
+until its first task is ticked, status recommends preflight again.
+
 ---
 
 ## Before the first project (once)
@@ -138,7 +156,9 @@ Run `/plan-to-build preflight` in the repo. It:
   instead of its 120 s default;
 - confirms that the changelog named in §2 exists;
 - runs the skeleton `scripts/verify.py` once. It must fail, with no success string;
-- snapshots any sibling repos the plan reads.
+- snapshots any sibling repos the plan reads;
+- if nothing still fails, records `Preflight: Round <R>, …` in implem-plan §2, which
+  `/plan-to-build status` reads.
 
 The report says which repo each step ran in, and ends with the steps to start the run.
 
@@ -248,7 +268,7 @@ they never change. Then:
 
 Readiness ends each pass with hashes of goal.md and plan.md. If either changes later,
 `implem`, `preflight` and `round` notice it and send you back to `plan` or
-`readiness`, and `/plan-to-build` with no argument recommends the same.
+`readiness`, and `/plan-to-build status` recommends the same.
 
 ### Achieved goals stay out of the way
 

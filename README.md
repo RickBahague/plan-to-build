@@ -61,8 +61,9 @@ Run the stages in order, in your project's folder:
 | 8 | `/plan-to-build round` | The next round, with the old one archived so later sessions don't reread it |
 | 9 | `/plan-to-build docs` (only when every requirement is met) | `docs/`: the as-built architecture diagram, a Marp deck `slides.md` and `slides.pptx` |
 
-`/plan-to-build` with no argument looks at your repo and tells you which stage comes
-next. See [`workflow.md`](workflow.md) for the full walkthrough, and
+Forgot where you left off? `/plan-to-build status` (or `/plan-to-build` alone) reads the
+project's files and shows the last step done, open tasks, what's waiting on you and the
+next command. See [`workflow.md`](workflow.md) for the full walkthrough, and
 [`plan-to-build/examples/`](plan-to-build/examples/) for a small invented project
 taken through goal, plan and implem-plan.
 

@@ -70,7 +70,7 @@ the reviewer's evidence yourself: a finding that's wrong on the facts is marked
   and keep it in step with goal.md and plan.md: a new or changed requirement gets a
   task and a traceability row, and a step moved to human-only leaves the tasks.
   Afterwards `python3 scripts/check_plan_state.py` (the repo's copy) must still pass P0
-  and P8.
+  and P8. If you changed implem-plan.md, remove its `Preflight:` line, if it has one.
 - **Anything that changes scope or what a requirement means** is the user's decision.
   Ask one question at a time with a recommended default, then apply the answer and
   record it as `[ANSWER]` in goal.md.
